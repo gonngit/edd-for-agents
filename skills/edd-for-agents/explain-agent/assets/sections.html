@@ -1,0 +1,172 @@
+<!--
+  explain-agent body. Build the page from assets/template.html: keep its head, styles and quiz script as
+  they are, replace its whole main element with the main element below, then replace every {{PLACEHOLDER}}.
+  Quoted text (the prompt): pre.diff with one span.ctx per line, spans back to back with no line breaks
+  between them (each span is already one line); add class "mark" to the lines to look at.
+  Delete a block that does not apply. Mark your own inference as a guess (추정).
+-->
+<main>
+
+<header>
+  <p class="kicker">{{AGENT · repo-name @ abc1234}}</p>
+  <h1>{{TITLE — what the agent does, in reader terms}}</h1>
+  <div class="meta"><span>{{repository}} @ {{commit}} ({{branch}})</span><span>{{date written, YYYY-MM-DD}}</span><span>{{attached to (pipeline) | standalone}}</span><span>{{N}} capabilities</span></div>
+  <div class="assumption">{{READER — written for the person who directed the building and has not read the transcripts. SOURCES — the specification was read in the code at this commit; the runs are quoted from transcripts under runs/ (name their commits). NOT SHOWN — capabilities or runs with no transcript, and what could not be read. Whether uncommitted changes are included.}}</div>
+  <p class="meta"><span>{{Part 1 · what the agent is}}: <a href="#agent">1</a> <a href="#sees">2</a> <a href="#does">3</a> <a href="#prompt">4</a> <a href="#limits">5</a></span><span>{{Part 2 · what it did}}: <a href="#runs">6</a></span><span>{{Part 3 · quiz}}: <a href="#quiz">7</a></span></p>
+</header>
+
+<section id="agent">
+  <h2>1. {{What this agent is}}</h2>
+  <p class="intuition">{{ONE SENTENCE — what the agent does and when, in plain words, without identifiers}}</p>
+  <p>{{3–6 sentences: the problem, the kind (attached or standalone), what a successful run leaves behind}}</p>
+  <figure>
+    <!-- Static inline SVG of the structure: trigger → observation → model → action → environment, and the
+         way back into the next turn; memory and the grader where this agent has them. A box names its
+         file. Draw only what the agent has. Colors from the tokens, set inline
+         (style="fill:var(--card);stroke:var(--line)"), never hard-coded hex. -->
+    <figcaption>{{caption: one turn of the loop, and what ends a run}}</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>{{Element}}</th><th>{{In this agent}}</th><th>{{In the code}}</th></tr></thead>
+    <tbody>
+      <!-- Twelve rows, always all of them, in this order: Goal, Brain (model), Observation,
+           Planning / Reasoning, Action / Tools, Agent loop, Memory, Reflection, Evaluation, Guardrails,
+           Trigger, Human-in-the-loop. An element the agent does not have: "none", with the reason if a
+           document gives one, and "—" for the code. -->
+      <tr><td>{{Goal}}</td><td>{{this agent's value, one line}}</td><td><code>{{path:line}}</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="sees">
+  <h2>2. {{What it sees}}</h2>
+  <p>{{One or two sentences: what reaches the model at the start of a run and after each action. If a failed run showed that something was missing, name it.}}</p>
+  <table>
+    <thead><tr><th>{{Source}}</th><th>{{What it gives}}</th><th>{{Raw or summarized}}</th><th>{{In the code}}</th></tr></thead>
+    <tbody>
+      <tr><td>{{source}}</td><td>{{the values, with a real one from a transcript}}</td><td>{{raw | summarized: how}}</td><td><code>{{path:line}}</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="does">
+  <h2>3. {{What it can do}}</h2>
+
+  <!-- Attached agents only. For a standalone agent replace this heading, paragraph and table with one
+       paragraph on what the tools may write, and where. -->
+  <h3 id="levels">{{Permission levels}}</h3>
+  <p>{{What a level is, the highest one this agent has, and where a change lands: a proposal, the copy of the pipeline, or production}}</p>
+  <table>
+    <thead><tr><th>{{Level}}</th><th>{{Allows}}</th><th>{{In this agent}}</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>{{change existing parameters}}</td><td>{{alone | asks first | not allowed}}</td></tr>
+      <tr><td>2</td><td>{{choose or swap existing tools}}</td><td>{{alone | asks first | not allowed}}</td></tr>
+      <tr><td>3</td><td>{{edit a tool's source}}</td><td>{{alone | asks first | not allowed}}</td></tr>
+      <tr><td>4</td><td>{{create tools or retrain a model}}</td><td>{{alone | asks first | not allowed}}</td></tr>
+    </tbody>
+  </table>
+
+  <!-- One heading and table per capability, in capability order. A tool is described under the first
+       capability whose runs call it; a later capability that calls it gets the short row that links back. -->
+  <h3 id="tools-01">{{Tools of capability 01 — name}}</h3>
+  <table>
+    <!-- The width keeps a tool's name and path from breaking in the middle. -->
+    <thead><tr><th style="width:28%">{{Tool}}</th><th>{{Takes}}</th><th>{{Returns}}</th><th>{{Changes}}</th><th>{{Level}}</th></tr></thead>
+    <tbody>
+      <tr id="tool-{{tool_name}}"><td><code>{{tool_name}}</code><br><code>{{path:line}}</code></td><td>{{parameters}}</td><td>{{what comes back, with a real value}}</td><td>{{what it writes and where, or nothing}}</td><td>{{level, or — for a tool that only reads}}</td></tr>
+      <tr><td><a href="#tool-{{tool_name}}"><code>{{tool_name}}</code></a></td><td colspan="4">{{described under capability NN}}</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="tools-unused">{{Tools no capability called}}</h3>
+  <p>{{Registered in the code, in no transcript: a table with the same columns, or one line saying there are none.}}</p>
+</section>
+
+<section id="prompt">
+  <h2>4. {{The prompt}}</h2>
+  <p class="file-role"><b>{{path/to/file}}:{{line}}</b> — {{what this text is, e.g. the system prompt sent at the start of every run}}</p>
+<pre class="diff"><span class="ctx">{{prompt line}}</span><span class="ctx mark">{{a line that steers behaviour}}</span><span class="skip">… {{n}} lines omitted …</span></pre>
+  <p>{{What to look at: for each marked line, what it makes the agent do. If a results row changed the prompt, say which line and which row.}}</p>
+</section>
+
+<section id="limits">
+  <h2>5. {{What it must not do, and where it stops}}</h2>
+  <ul>
+    <li><b>{{Must not}}</b> — {{the rule, and what enforces it: the prompt, a tool's code, or nothing}}</li>
+    <li><b>{{Limits of one run}}</b> — {{the most turns, the most time, and what happens at the limit}}</li>
+    <li><b>{{Stops and asks}}</b> — {{before what}}</li>
+  </ul>
+  <h3 id="differences">{{Where the documents and the code differ}}</h3>
+  <ul class="other"><li><code>{{path}}</code> — {{docs/edd says X; the code does Y. Or one line: looked, found none.}}</li></ul>
+</section>
+
+<section id="runs">
+  <h2>6. {{What it did}}</h2>
+  <p>{{One line: every count is out of 3 runs, and a run shown here is one sample.}}</p>
+
+  <!-- One .step per capability, in capability order. Keep each to these three things. -->
+  <div class="step" id="cap-01">
+    <h3>{{Capability 01 — name · status}}</h3>
+    <p class="why">{{The capability in one sentence}}</p>
+    <table>
+      <thead><tr><th>{{Task}}</th><th>{{Grader}}</th><th>{{Count}}</th></tr></thead>
+      <tbody>
+        <tr><td>{{the case, and what must be true afterwards}}</td><td>{{code: what it checks | model-graded}}</td><td>{{3/3}}</td></tr>
+      </tbody>
+    </table>
+
+    <p class="file-role"><b>{{runs/…/transcript file}}</b> — {{a passing run of task N, commit abc1234}}</p>
+    <table>
+      <thead><tr><th>{{Turn}}</th><th>{{Saw}}</th><th>{{Decided}}</th><th>{{Did}}</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>{{quoted from the observation or the last tool result}}</td><td>{{the model's own words, quoted; — if it wrote none}}</td><td><code>{{the tool call with its arguments, or the final report}}</code></td></tr>
+      </tbody>
+    </table>
+    <p>{{The grader's verdict: what it checked and the value it found}}</p>
+
+    <!-- Only if a recorded run of this capability failed; otherwise delete from here to the end of the step. -->
+    <p class="file-role"><b>{{runs/…/transcript file}}</b> — {{a failed run of the same task, commit def5678}}</p>
+    <table>
+      <thead><tr><th>{{Turn}}</th><th>{{Saw}}</th><th>{{Decided}}</th><th>{{Did}}</th></tr></thead>
+      <tbody>
+        <tr><td>{{the turn where it parted from the passing run}}</td><td>{{quoted}}</td><td>{{quoted, or —}}</td><td><code>{{the tool call}}</code></td></tr>
+      </tbody>
+    </table>
+    <p class="bridge">{{The one change that fixed it, with the counts before and after, e.g. "the color distribution was added to the observations: 0/3 → 3/3"}}</p>
+  </div>
+</section>
+
+<!--
+  Quiz. Write only the questions; the template's script does the rest.
+  - data-answer on each <li> = the data-opt of the correct option.
+  - .explain is hidden until the reader answers. Link it to the section, tool or capability to read again.
+  - Translate the data-* messages on <section> into the document's language.
+    {n} = first-try correct count, {total} = number of questions.
+-->
+<section id="quiz"
+  data-msg-pass="{{e.g. {n} / {total} on the first try — you can predict this agent.}}"
+  data-msg-fail="{{e.g. {n} / {total} on the first try. Read the linked sections again, then retry.}}"
+  data-msg-retry="{{e.g. Try again}}"
+  data-msg-key="{{e.g. Answer key}}">
+  <h2>7. {{Check your understanding}}</h2>
+  <p class="quiz-intro">{{One line on the purpose: this is not a test score. It shows where you cannot yet predict what the agent will do.}}</p>
+  <ol class="quiz">
+    <li data-answer="b">
+      <p class="q-text">{{A question that makes the reader predict the agent: a changed observation, a missing tool, a limit reached, a grader's verdict}}</p>
+      <div class="opts">
+        <button type="button" data-opt="a">{{plausible misreading}}</button>
+        <button type="button" data-opt="b">{{correct answer}}</button>
+        <button type="button" data-opt="c">{{plausible misreading}}</button>
+      </div>
+      <div class="explain" hidden>
+        <p>{{Why the right answer is right, and what the tempting wrong one gets wrong}}</p>
+        <a href="#{{id of the section, tool or capability}}">{{Read again: 3. What it can do}}</a>
+      </div>
+    </li>
+  </ol>
+  <p class="quiz-result" hidden aria-live="polite"></p>
+  <button type="button" class="quiz-retry" hidden></button>
+  <div class="answer-key"></div>
+</section>
+
+</main>

@@ -1,11 +1,11 @@
 ---
 name: edd-for-agents
-description: Eval-driven development of LLM agents in plain Python, at prototype speed. Ask once with one table, build the skeleton (loop, saved transcripts, an eval script), then add one capability at a time: tasks first, three runs each, read the failed transcripts, change one thing, run again. Use it only when the user names edd-for-agents.
+description: Eval-driven development of LLM agents in plain Python, at prototype speed. Ask once with one table, build the skeleton (loop, saved transcripts, an eval script), then add one capability at a time (tasks first, three runs each, read the failed transcripts, change one thing, run again). Use it only when the user names edd-for-agents.
 ---
 
 # edd-for-agents
 
-An agent behaves differently from run to run, so one good run proves little. Here the evals come first, every task is run three times, and each change is one row in a results table. The skill is for research and prototypes: a skeleton that runs soon, then one capability at a time. This file is the whole skill.
+An agent behaves differently from run to run, so one good run proves little. Here the evals come first, every task is run three times, and each change is one row in a results table. The skill is for research and prototypes: a skeleton that runs soon, then one capability at a time. This file is the whole skill, apart from `explain-agent/`, which is read only when the user asks for an explanation.
 
 ## Always
 
@@ -32,7 +32,7 @@ Rows for every agent:
 - **Goal.** The problem, and one sentence that tells when a run succeeded.
 - **Model.** Which one for development and tests (local or hosted), which one in the end, and which one grades where a model must. For a local model, its limits: context, images per call, GPU shared with other models.
 - **Limits of one run.** The most turns and the most time. At the limit the agent stops and reports.
-- **Records and commits.** Transcripts under `runs/`, kept out of Git. One commit on the slice's branch before each recorded run, so that a results row names the code that ran. `git init` if the folder has no repository.
+- **Records and commits.** Transcripts under `runs/` and explanation pages under `explanations/`, both listed in `.gitignore`. One commit on the slice's branch before each recorded run, so that a results row names the code that ran. `git init` if the folder has no repository.
 
 Rows that depend on the kind:
 
@@ -65,7 +65,7 @@ Two kinds, under `docs/edd/`, in the language the user writes in.
 
 - Status is `not started`, `in progress`, `passed` or `accepted (2/3)`.
 - A results row: date, commit, model, what changed, then one column per task with its count. The first row of a capability is the run before any work on it, marked "start". A baseline, when there is one, gets its own row above it.
-- A transcript is one JSON Lines file per run: the task, the model and the commit, then every message, tool call and tool result in order, then the grader's verdict.
+- A transcript is one JSON Lines file per run: the task, the model and the commit, then every message, tool call and tool result in order, then the grader's verdict. A run never overwrites an earlier file: the file name carries the commit and the start time.
 
 ## Steps
 
@@ -81,6 +81,10 @@ Two kinds, under `docs/edd/`, in the language the user writes in.
 3. **Merge only when asked.** The user switches to the default branch; then you merge.
 
 If the loop stops with no gain, one run on a stronger model tells a task or observation problem from a limit of the model. If that model is hosted, the run sends data outside: ask.
+
+## Explanation
+
+Only when the user asks to have the agent explained: read `explain-agent/SKILL.md` in this skill's folder and follow it. Do not look for it in the skill list. It writes one page under `explanations/`: the specification read from the code, what each capability did, quoted from the transcripts, and a quiz. It runs nothing and changes nothing else. Never make one unasked.
 
 ## Report
 

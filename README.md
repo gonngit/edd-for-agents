@@ -2,8 +2,18 @@
 
 An agent skill for eval-driven development (EDD) of LLM agents. An agent's behaviour changes from run to run, so one passing run proves little. With EDD the evals come first: the agent is run on them several times, the transcripts are read, one thing is changed, and it is run again.
 
-The skill stands on its own and is meant to stay small.
+The skill stands on its own and is meant to stay small. Agents are written in plain Python, with no agent framework.
 
 ## Status
 
-Design in progress. The skill text is not written yet.
+First draft. It has not been used on an agent yet, and it is meant to grow from use: what turns out to be needed while agents are built gets added.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `skills/edd-for-agents/SKILL.md` | The whole skill |
+
+## Install
+
+Copy `skills/edd-for-agents` into the skills folder: `~/.omp/agent/skills/` for omp, `~/.claude/skills/` for Claude Code.

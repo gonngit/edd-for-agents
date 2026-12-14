@@ -30,6 +30,7 @@ Then ask one question: a table, one row per decision, each with your recommendat
 Rows for every agent:
 
 - **Goal.** The problem, and one sentence that tells when a run succeeded.
+- **Capabilities.** The ones planned, in the order to build them. The first one decides which tools the skeleton gets.
 - **Model.** Which one for development and tests (local or hosted), which one in the end, and which one grades where a model must. For a local model, its limits: context, images per call, GPU shared with other models.
 - **Limits of one run.** The most turns and the most time. At the limit the agent stops and reports.
 - **Records and commits.** Transcripts under `runs/` and explanation pages under `explanations/`, both listed in `.gitignore`. One commit on the slice's branch before each recorded run, so that a results row names the code that ran. `git init` if the folder has no repository.

@@ -17,8 +17,9 @@ An agent behaves differently from run to run, so one good run proves little. Her
 - **One change at a time.** Between two recorded runs change one thing: the prompt, a tool, an observation or the model.
 - **Start simple.** Plain Python, no agent framework. One loop; no planner, no reflection step, no memory mechanism. Add one only when the results show the tasks are not solved without it. That is a change with its own row.
 - **Do not ask about edge cases.** Start from two or three tasks. A case you find in a failed transcript becomes a new task.
-- **Decide and go on.** What the documents do not settle, you decide: write one line under "Assumed" in the agent document and continue. Ask only for a fact you cannot find out yourself.
-- **Stop and ask** before these only: touching the production pipeline or its data; raising the permission level; sending data outside this machine (prompts or images to a hosted model count); pushing; deleting or overwriting a file you did not create.
+- **Inputs and outputs are agreed.** What a run of the agent is given and hands back, and what each tool the agent calls takes and returns: show them as a table with your recommendation, and build after the answer. None of them goes under "Assumed".
+- **Decide and go on.** Anything else the documents do not settle, you decide: write one line under "Assumed" in the agent document and continue. Ask only for a fact you cannot find out yourself.
+- **Stop and ask** before these only: touching the production pipeline or its data; raising the permission level; changing an agreed input or output, or adding a tool that was not agreed; sending data outside this machine (prompts or images to a hosted model count); pushing; deleting or overwriting a file you did not create.
 - **Not here:** calibrating a model grader against human labels, a held-out split of tasks, synthetic data, a review screen for transcripts, unit tests before code, a reviewer agent, approval rounds, a journal. Add one only when the user asks.
 
 ## Ask once
@@ -30,7 +31,8 @@ Then ask one question: a table, one row per decision, each with your recommendat
 Rows for every agent:
 
 - **Goal.** The problem, and one sentence that tells when a run succeeded.
-- **Capabilities.** The ones planned, in the order to build them. The first one decides which tools the skeleton gets.
+- **Input and output.** What one run is given when it starts and what it hands back when it ends: the fields, and who or what reads them.
+- **Capabilities.** The ones planned, in the order to build them.
 - **Model.** Which one for development and tests (local or hosted), which one in the end, and which one grades where a model must. For a local model, its limits: context, images per call, GPU shared with other models.
 - **Limits of one run.** The most turns and the most time. At the limit the agent stops and reports.
 - **Records and commits.** Transcripts under `runs/` and explanation pages under `explanations/`, both listed in `.gitignore`. One commit on the slice's branch before each recorded run, so that a results row names the code that ran. `git init` if the folder has no repository.
@@ -61,7 +63,7 @@ Two kinds, under `docs/edd/`, in the language the user writes in.
 
 | Document | Place | Holds |
 |---|---|---|
-| Agent | `docs/edd/00-agent.md` | Purpose and kind. The answers to the table, one line each. The tool list. What the agent may do alone and what it must ask. Assumed: one line per decision you made without asking. The capability table: number, capability, level, status. |
+| Agent | `docs/edd/00-agent.md` | Purpose and kind. The answers to the table, one line each. The agent's input and output, field by field. The tool table: tool, takes, returns, changes. What the agent may do alone and what it must ask. Assumed: one line per decision you made without asking. The capability table: number, capability, level, status. |
 | Capability | `docs/edd/NN-<name>.md` | The capability in one sentence. Tasks: for each, the case, what must be true afterwards, and the grader (code or model-graded). What the agent must not do. The pass bar. The results table. Notes: for each failure you read, the step that went wrong and what you changed. |
 
 - Status is `not started`, `in progress`, `passed` or `accepted (2/3)`.
@@ -70,13 +72,13 @@ Two kinds, under `docs/edd/`, in the language the user writes in.
 
 ## Steps
 
-1. **The skeleton, capability `01`.** The loop, the tools the next capability needs, a transcript saved for every run, and one script that runs a capability's tasks 3 times, grades them and prints the results row. Prove it end to end with one trivial task. Report and stop.
+1. **The skeleton, capability `01`.** The loop, which takes and hands back what was agreed; one trial tool; a transcript saved for every run; and one script that runs a capability's tasks 3 times, grades them and prints the results row. Prove it end to end with one trivial task that calls the trial tool. A real tool is built with its capability, after its row was agreed. Report and stop.
 2. **One capability per request.** Each is a slice with the next number.
    1. Create the branch `slice/NN-<name>` in this folder. Do not switch and do not add a worktree: ask the user to switch to it, and wait.
-   2. Ask once, as a short table with your recommendations: a real situation it must handle (for an attached agent, which recorded cases); what is true afterwards when it worked; what it must not do.
-   3. Write the capability document with two or three tasks. For an attached agent, one task has "change nothing" as the right answer. For each task ask yourself: could a person solve it from the listed observations alone? If not, the observations are what to fix.
+   2. Ask once, as a short table with your recommendations: a real situation it must handle (for an attached agent, which recorded cases); what is true afterwards when it worked; what it must not do. Under it, the tool table: one row for each tool the capability adds or changes, with what the tool takes, what it returns and what it changes.
+   3. Write the capability document with two or three tasks, and put the agreed tool rows into the agent document. For an attached agent, one task has "change nothing" as the right answer. For each task ask yourself: could a person solve it from the listed observations alone? If not, the observations are what to fix.
    4. Write the tasks and graders and run them: the "start" row.
-   5. Loop without asking: read the failed transcripts, make one change, commit, run, add the row. Stop when every task is 3/3. After three changes in a row with no gain, stop and report what the transcripts show.
+   5. Loop without asking: read the failed transcripts, make one change, commit, run, add the row. Stop when every task is 3/3. After three changes in a row with no gain, stop and report what the transcripts show. One kind of change is never made without asking: what the agent or a tool takes or returns, or a new tool. Stop, show the row as it is and as you want it, with the transcript step that calls for it, and wait. How a tool works inside and how it is described may change without asking.
    6. Below 3/3 at the end, show the counts; the user decides whether to accept them.
    7. When it passed or was accepted, run every earlier capability's tasks once. A failure there reopens that capability: say so in the report.
 3. **Merge only when asked.** The user switches to the default branch; then you merge.

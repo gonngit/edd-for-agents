@@ -20,6 +20,7 @@ An agent behaves differently from run to run, so one good run proves little. Her
 - **Inputs and outputs are agreed.** What a run of the agent is given and hands back, and what each tool the agent calls takes and returns: show them as a table with your recommendation, and build after the answer. None of them goes under "Assumed".
 - **Decide and go on.** Anything else the documents do not settle, you decide: write one line under "Assumed" in the agent document and continue. Ask only for a fact you cannot find out yourself.
 - **Stop and ask** before these only: touching the production pipeline or its data; raising the permission level; changing an agreed input or output, or adding a tool that was not agreed; sending data outside this machine (prompts or images to a hosted model count); pushing; deleting or overwriting a file you did not create.
+- **The user decides.** When the user asks to skip or change something this file requires (tasks first, three runs, the commit before a run, grading with code, a table), do it. Say in one line what is lost, and mark the results it touches: "not graded", "no commit".
 - **Not here:** calibrating a model grader against human labels, a held-out split of tasks, synthetic data, a review screen for transcripts, unit tests before code, a reviewer agent, approval rounds, a journal. Add one only when the user asks.
 
 ## Ask once
@@ -35,7 +36,7 @@ Rows for every agent:
 - **Capabilities.** The ones planned, in the order to build them.
 - **Model.** Which one for development and tests (local or hosted), which one in the end, and which one grades where a model must. For a local model, its limits: context, images per call, GPU shared with other models.
 - **Limits of one run.** The most turns and the most time. At the limit the agent stops and reports.
-- **Records and commits.** Transcripts under `runs/` and explanation pages under `explanations/`, both listed in `.gitignore`. One commit on the slice's branch before each recorded run, so that a results row names the code that ran. `git init` if the folder has no repository.
+- **Records and commits.** Transcripts under `runs/` and explanation pages under `explanations/`, both listed in `.gitignore`. One commit before each recorded run, on the branch that is checked out (name it in the row), so that a results row names the code that ran. No branches: never create, switch or merge one. `git init` if the folder has no repository.
 
 Rows that depend on the kind:
 
@@ -55,6 +56,7 @@ Rows that depend on the kind:
 - **Levels.** 1 change existing parameters; 2 choose or swap existing tools; 3 edit a tool's source; 4 create tools or retrain a model. A capability starts at the lowest level that could solve its tasks. Raise it only when the results show the tasks are not solved below it, and ask first.
 - **The copy.** Runs go against the copy of the pipeline. Recommend "the copy" for where a change lands; production is changed by the user, or after asking.
 - **The trigger is code.** The check that starts the agent is plain code, not the agent. Evaluate it on its own, by misses and false alarms on the recorded cases. The agent's tasks begin after it fired.
+- **No recorded failure.** If nothing that went wrong was recorded, ask whether to make a case from a normal record, for example the same record with one value moved out of range. Make it only after a yes. Mark its task and its results column "synthetic", and replace it when a real failure is recorded. This is the one synthetic case you offer.
 - **Memory is files.** Past state the agent can read, and a run record the code appends after each run: what started it, what it changed, the result. The agent gets no tool for saving notes until the results call for one.
 
 ## Documents
@@ -63,7 +65,7 @@ Two kinds, under `docs/edd/`, in the language the user writes in.
 
 | Document | Place | Holds |
 |---|---|---|
-| Agent | `docs/edd/00-agent.md` | Purpose and kind. The answers to the table, one line each. The agent's input and output, field by field. The tool table: tool, takes, returns, changes. What the agent may do alone and what it must ask. Assumed: one line per decision you made without asking. The capability table: number, capability, level, status. |
+| Agent | `docs/edd/00-agent.md` | Purpose and kind. The answers to the table, one line each. The agent's input and output, field by field. The tool table: tool, takes, returns, changes. What the agent may do alone and what it must ask. Assumed: one line per decision you made without asking. The capability table: number, capability, status, and for an attached agent the level. |
 | Capability | `docs/edd/NN-<name>.md` | The capability in one sentence. Tasks: for each, the case, what must be true afterwards, and the grader (code or model-graded). What the agent must not do. The pass bar. The results table. Notes: for each failure you read, the step that went wrong and what you changed. |
 
 - Status is `not started`, `in progress`, `passed` or `accepted (2/3)`.
@@ -73,15 +75,13 @@ Two kinds, under `docs/edd/`, in the language the user writes in.
 ## Steps
 
 1. **The skeleton, capability `01`.** The loop, which takes and hands back what was agreed; one trial tool; a transcript saved for every run; and one script that runs a capability's tasks 3 times, grades them and prints the results row. Prove it end to end with one trivial task that calls the trial tool. A real tool is built with its capability, after its row was agreed. Report and stop.
-2. **One capability per request.** Each is a slice with the next number.
-   1. Create the branch `slice/NN-<name>` in this folder. Do not switch and do not add a worktree: ask the user to switch to it, and wait.
-   2. Ask once, as a short table with your recommendations: a real situation it must handle (for an attached agent, which recorded cases); what is true afterwards when it worked; what it must not do. Under it, the tool table: one row for each tool the capability adds or changes, with what the tool takes, what it returns and what it changes.
-   3. Write the capability document with two or three tasks, and put the agreed tool rows into the agent document. For an attached agent, one task has "change nothing" as the right answer. For each task ask yourself: could a person solve it from the listed observations alone? If not, the observations are what to fix.
-   4. Write the tasks and graders and run them: the "start" row.
-   5. Loop without asking: read the failed transcripts, make one change, commit, run, add the row. Stop when every task is 3/3. After three changes in a row with no gain, stop and report what the transcripts show. One kind of change is never made without asking: what the agent or a tool takes or returns, or a new tool. Stop, show the row as it is and as you want it, with the transcript step that calls for it, and wait. How a tool works inside and how it is described may change without asking.
-   6. Below 3/3 at the end, show the counts; the user decides whether to accept them.
-   7. When it passed or was accepted, run every earlier capability's tasks once. A failure there reopens that capability: say so in the report.
-3. **Merge only when asked.** The user switches to the default branch; then you merge.
+2. **One capability per request**, with the next number.
+   1. Ask once, as a short table with your recommendations: a real situation it must handle (for an attached agent, which recorded cases); what is true afterwards when it worked; what it must not do. Under it, the tool table: one row for each tool the capability adds or changes, with what the tool takes, what it returns and what it changes.
+   2. Write the capability document with two or three tasks, and put the agreed tool rows into the agent document. For an attached agent, one task has "change nothing" as the right answer. For each task ask yourself: could a person solve it from the listed observations alone? If not, the observations are what to fix.
+   3. Write the tasks and graders and run them: the "start" row.
+   4. Loop without asking: read the failed transcripts, make one change, commit, run, add the row. Stop when every task is 3/3. After three changes in a row with no gain, stop and report what the transcripts show. One kind of change is never made without asking: what the agent or a tool takes or returns, or a new tool. Stop, show the row as it is and as you want it, with the transcript step that calls for it, and wait. How a tool works inside and how it is described may change without asking.
+   5. Below 3/3 at the end, show the counts; the user decides whether to accept them.
+   6. When it passed or was accepted, run every earlier capability's tasks a single time each. This is a check, not a count, and the one place where one run is enough. A task that fails there is run 3 times, and its count reopens that capability: say so in the report.
 
 If the loop stops with no gain, one run on a stronger model tells a task or observation problem from a limit of the model. If that model is hosted, the run sends data outside: ask.
 
@@ -91,7 +91,7 @@ Only when the user asks to have the agent explained: read `explain-agent/SKILL.m
 
 ## Report
 
-End a step with these four lines. A line the harness requires goes before them.
+End a reply that did work with these four lines. A line the harness requires goes before them. A reply that only asks ends with its question, without them.
 
 - **Results.** The new rows, and for each failed run the quoted step where it went wrong. What you could not run, with the exact command.
 - **Changed.** The one change behind each row, and the files.

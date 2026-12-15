@@ -26,6 +26,19 @@
          (style="fill:var(--card);stroke:var(--line)"), never hard-coded hex. -->
     <figcaption>{{caption: one turn of the loop, and what ends a run}}</figcaption>
   </figure>
+
+  <!-- The run's own input and output only: what the user or the trigger gives, and what comes back.
+       No parameters or return values of the functions inside. -->
+  <h3 id="io">{{What one run takes and hands back}}</h3>
+  <table>
+    <thead><tr><th>{{In or out}}</th><th>{{Field}}</th><th>{{What it is}}</th><th>{{In the code}}</th></tr></thead>
+    <tbody>
+      <tr><td>{{In}}</td><td><code>{{field}}</code></td><td>{{what it means, with a real value from a transcript}}</td><td><code>{{path:line}}</code></td></tr>
+      <tr><td>{{Out}}</td><td><code>{{field}}</code></td><td>{{what it means, with a real value, and who or what reads it}}</td><td><code>{{path:line}}</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="elements">{{The elements}}</h3>
   <table>
     <thead><tr><th>{{Element}}</th><th>{{In this agent}}</th><th>{{In the code}}</th></tr></thead>
     <tbody>

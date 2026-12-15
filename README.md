@@ -6,7 +6,7 @@ The skill stands on its own and is meant to stay small. Agents are written in pl
 
 ## Status
 
-First draft. It has not been used on an agent yet, and it is meant to grow from use: what turns out to be needed while agents are built gets added.
+Version 1.0.0. Checked with scenario sessions, in which a second model session played the user, on a standalone agent and on an agent attached to a small pipeline. It has not been used on a real pipeline yet, and it is meant to grow from use: what turns out to be needed while agents are built gets added.
 
 ## Layout
 

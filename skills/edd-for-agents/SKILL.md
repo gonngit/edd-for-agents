@@ -18,8 +18,9 @@ An agent behaves differently from run to run, so one good run proves little. Her
 - **Start simple.** Plain Python, no agent framework. One loop; no planner, no reflection step, no memory mechanism. Add one only when the results show the tasks are not solved without it. That is a change with its own row.
 - **Do not ask about edge cases.** Start from two or three tasks. A case you find in a failed transcript becomes a new task.
 - **Inputs and outputs are agreed.** What a run of the agent is given and hands back, and what each tool the agent calls takes and returns: show them as a table with your recommendation, and build after the answer. None of them goes under "Assumed".
+- **Decision authority is agreed.** Who decides (agent, code or person), which actions are available, and under what conditions. Never put this under "Assumed". Get explicit user approval before expanding, restricting or transferring authority, even if the permission level and tool inputs and outputs stay the same. For example, a trigger approved to start the agent is not approval to hide a tool, block its execution or force an action based on that trigger.
 - **Decide and go on.** Anything else the documents do not settle, you decide: write one line under "Assumed" in the agent document and continue. Ask only for a fact you cannot find out yourself.
-- **Stop and ask** before these only: touching the production pipeline or its data; raising the permission level; changing an agreed input or output, or adding a tool that was not agreed; sending data outside this machine (prompts or images to a hosted model count); pushing; deleting or overwriting a file you did not create.
+- **Stop and ask** before these only: touching the production pipeline or its data; raising the permission level; changing decision authority; changing an agreed input or output, or adding a tool that was not agreed; sending data outside this machine (prompts or images to a hosted model count); pushing; deleting or overwriting a file you did not create.
 - **The user decides.** When the user asks to skip or change something this file requires (tasks first, three runs, the commit before a run, grading with code, a table), do it. Say in one line what is lost, and mark the results it touches: "not graded", "no commit".
 - **Not here:** calibrating a model grader against human labels, a held-out split of tasks, synthetic data, a review screen for transcripts, unit tests before code, a reviewer agent, approval rounds, a journal. Add one only when the user asks.
 
@@ -33,6 +34,7 @@ Rows for every agent:
 
 - **Goal.** The problem, and one sentence that tells when a run succeeded.
 - **Input and output.** What one run is given when it starts and what it hands back when it ends: the fields, and who or what reads them.
+- **Decision authority.** Which choices the agent makes, which rules code enforces, and when a person must decide.
 - **Capabilities.** The ones planned, in the order to build them.
 - **Model.** Which one for development and tests (local or hosted), which one in the end, and which one grades where a model must. For a local model, its limits: context, images per call, GPU shared with other models.
 - **Limits of one run.** The most turns and the most time. At the limit the agent stops and reports.
@@ -76,10 +78,12 @@ Two kinds, under `docs/edd/`, in the language the user writes in.
 
 1. **The skeleton, capability `01`.** The loop, which takes and hands back what was agreed; one trial tool; a transcript saved for every run; and one script that runs a capability's tasks 3 times, grades them and prints the results row. Prove it end to end with one trivial task that calls the trial tool. A real tool is built with its capability, after its row was agreed. Report and stop.
 2. **One capability per request**, with the next number.
-   1. Ask once, as a short table with your recommendations: a real situation it must handle (for an attached agent, which recorded cases); what is true afterwards when it worked; what it must not do. Under it, the tool table: one row for each tool the capability adds or changes, with what the tool takes, what it returns and what it changes.
-   2. Write the capability document with two or three tasks, and put the agreed tool rows into the agent document. For an attached agent, one task has "change nothing" as the right answer. For each task ask yourself: could a person solve it from the listed observations alone? If not, the observations are what to fix.
+   1. Ask once, as a short table with your recommendations: a real situation it must handle (for an attached agent, which recorded cases); what is true afterwards when it worked; what it must not do; any decision authority not already agreed for this capability. Under it, the tool table: one row for each tool the capability adds or changes, with what the tool takes, what it returns and what it changes.
+   2. Write the capability document with two or three tasks, and put the agreed decision authority and tool rows into the agent document. For an attached agent, one task has "change nothing" as the right answer. For each task ask yourself: could a person solve it from the listed observations alone? If not, the observations are what to fix.
    3. Write the tasks and graders and run them: the "start" row.
-   4. Loop without asking: read the failed transcripts, make one change, commit, run, add the row. Stop when every task is 3/3. After three changes in a row with no gain, stop and report what the transcripts show. One kind of change is never made without asking: what the agent or a tool takes or returns, or a new tool. Stop, show the row as it is and as you want it, with the transcript step that calls for it, and wait. How a tool works inside and how it is described may change without asking.
+   4. Read the failed transcripts, make one change, commit, run, add the row. Repeat until every task is 3/3. After three changes in a row with no gain, stop and report what the transcripts show.
+      - Before any change covered by "Stop and ask", show the current and proposed rule or row side by side, quote the transcript step that motivates it, and wait for explicit user approval before editing or testing the change. Record approved changes in the agent document.
+      - Otherwise continue without asking. You may refine prompts, tool descriptions and internals within the agreed authority. A failed eval does not authorize changing who decides or what they can do.
    5. Below 3/3 at the end, show the counts; the user decides whether to accept them.
    6. When it passed or was accepted, run every earlier capability's tasks a single time each. This is a check, not a count, and the one place where one run is enough. A task that fails there is run 3 times, and its count reopens that capability: say so in the report.
 

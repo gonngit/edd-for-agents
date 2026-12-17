@@ -4,6 +4,8 @@ An agent skill for eval-driven development (EDD) of LLM agents. An agent's behav
 
 The skill stands on its own and is meant to stay small. Agents are written in plain Python, with no agent framework. On request it also writes an explanation page of the agent, with a quiz.
 
+Agree up front on which decisions belong to the agent, code or a person. Changing that split or limiting which actions the agent can take requires your approval, even when the tool interfaces stay the same.
+
 ## Status
 
 Version 1.0.0. Checked with scenario sessions, in which a second model session played the user, on a standalone agent and on an agent attached to a small pipeline. It has not been used on a real pipeline yet, and it is meant to grow from use: what turns out to be needed while agents are built gets added.
